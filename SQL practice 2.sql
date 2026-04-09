@@ -1,0 +1,49 @@
+#creating database
+create database EMPLOYEE;
+use EMPLOYEE;
+
+SHOW DATABASES; #shows all databases created
+
+#create table
+CREATE TABLE EMPLOYEE_DATA(
+EMP_ID INT PRIMARY KEY,
+EMP_NAME varchar(255) NOT NULL,
+JOB_TITLE varchar(255),
+SALARY INT,
+AGE INT,
+CITY varchar(255),
+MANAGER_ID INT,
+JOINING_DATE date
+);
+
+#insert data into EMPLOYEE_DATA table
+INSERT INTO EMPLOYEE_DATA VALUES 
+(101,'EMP1','AUTOMATION ENGINEER', 80000, 28, 'CHENNAI', 5, '2023-09-23');
+#date has to be inserted in year-month-date format
+
+select * from employee_data;
+
+#inserting multiple rows
+INSERT INTO EMPLOYEE_DATA VALUES 
+(102,'EMP2','DATA ANALYST', 90000, 29, 'MUMBAI', 3, '2024-03-14'),
+(103,'EMP3','CYBER SECURITY ANALYST', 60000, 30, 'DELHI', 4, '2022-11-02');
+
+#add department column
+ALTER TABLE EMPLOYEE_DATA ADD COLUMN DEPARTMENT VARCHAR(255);
+
+#update departments of existing employees
+UPDATE EMPLOYEE_DATA SET DEPARTMENT = 'DATA & AI' WHERE EMP_ID = 102;
+UPDATE EMPLOYEE_DATA SET DEPARTMENT = 'DATA & AI' WHERE EMP_ID = 101;
+UPDATE EMPLOYEE_DATA SET DEPARTMENT = 'RISK & SECURITY' WHERE EMP_ID = 103;
+
+#dense_rank() function
+#to find the employees with second highest salary in each department
+SELECT DEPARTMENT, SALARY, 
+dense_rank() OVER (PARTITION BY DEPARTMENT ORDER BY SALARY DESC) AS RANK_NUM
+FROM EMPLOYEE_DATA; # ranks the salary of all employees
+
+SELECT DEPARTMENT, SALARY, RANK_NUM FROM
+(SELECT DEPARTMENT, SALARY, 
+dense_rank() OVER (PARTITION BY DEPARTMENT ORDER BY SALARY DESC) AS RANK_NUM
+FROM EMPLOYEE_DATA) AS RANKED_SALARIES
+WHERE RANK_NUM = 2; #second highest salary in each dept
